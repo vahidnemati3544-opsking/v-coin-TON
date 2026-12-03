@@ -48,14 +48,15 @@
 
 - [x] Created `docs/TON_CONNECT_FIVE_WALLET_PROOF.md` with the five-address allowlist, Mainnet-only policy, Founder-first flow, nonce/session requirements, StateInit/address binding, public-key validation, Ed25519 verification, replay prevention, Gram Wallet compatibility gate, evidence statuses, and explicit no-transaction boundary.
 - [x] Confirmed the existing backend codebase is under `contracts/mining/backend`; there is no confirmed production dApp hostname or browser wallet-connect UI in the inspected repository tree.
-- [x] Since the Founder has no custom domain, prepared a GitHub Pages project-site scaffold at `wallet-proof/index.html` and `wallet-proof/tonconnect-manifest.json`, using the registered canonical PNG logo. Proposed HTTPS origin: `https://vahidnemati3544-opsking.github.io/v-coin-TON`.
-- [ ] Enable GitHub Pages for the repository and publish the scaffold; then independently verify the public page, manifest JSON response, CORS behavior, and icon URL before using it in a wallet request.
+- [x] Prepared a static, non-connectable wallet-proof page and a draft manifest file for later neutral-domain integration.
+- [ ] Select and verify a neutral HTTPS domain that does not expose the Founder's GitHub account or personal identity. `vcoin.eu.org` remains only an unverified candidate.
+- [ ] Replace every account-identifying Pages/asset URL with URLs on the approved neutral domain. Do not enable or publish GitHub Pages, and do not use a GitHub-username-based origin for wallet proof.
 - [x] Confirmed that the backend currently has no wallet-proof routes. No live proof endpoint has been implemented or deployed by this documentation-only action.
 
 ### Pending implementation blockers
 
-- [x] Founder confirmed no custom domain is available; use the proposed free GitHub Pages project-site hostname for the initial proof prototype.
-- [ ] Enable and publish GitHub Pages; verify HTTPS reachability of the page, manifest, and icon before treating the hostname as active.
+- [ ] Obtain an approved neutral HTTPS origin without Founder-identifying account details.
+- [ ] Publish only after domain ownership, HTTPS, manifest JSON, CORS, and icon reachability are independently verified. The account-identifying GitHub Pages origin is prohibited for Founder proof.
 - [ ] Bind backend proof verification to the exact published hostname.
 - [ ] Implement frontend TON Connect request flow and backend challenge/verification routes.
 - [ ] Implement reviewed wallet StateInit public-key extraction for supported wallet code versions, plus strict validation and tests.

@@ -60,6 +60,16 @@ const migrations = [
     version: '003_balance_based_mining',
     description: 'Legacy internal-balance mining snapshot fields; public mining remains disabled',
     file: path.resolve(__dirname, '../database/migrations/003-balance-based-mining.sql')
+  },
+  {
+    version: '004_price_reference_candles',
+    description: 'Modelled 72-hour reference-price candles; not a market quote',
+    file: path.resolve(__dirname, '../database/migrations/004-price-reference-candles.sql')
+  },
+  {
+    version: '005_ton_proof_challenges',
+    description: 'Durable one-time Mainnet TON proof challenge storage',
+    file: path.resolve(__dirname, '../database/migrations/005-ton-proof-challenges.sql')
   }
 ];
 

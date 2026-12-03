@@ -8,7 +8,7 @@ This directory contains the authoritative design and security documents for the 
 - [Security and Anti-Fraud](SECURITY_ANTI_FRAUD.md) — current controls, required safeguards, and release restrictions.
 - [Tokenomics](TOKENOMICS.md) — approved-for-design token supply and allocation.
 - [Founder Exclusive Five-Wallet Control](FOUNDER_EXCLUSIVE_FIVE_WALLET_CONTROL.md) — binding rule for exclusive Founder custody/signing authority over all five allocation wallets.
-- [Mainnet Release Action Tracker](MAINNET_RELEASE_ACTION_TRACKER.md) — current sequential release gates; Actions 26–28 track wallet-control evidence and TON Connect proof preparation.
+- [Mainnet Release Action Tracker](MAINNET_RELEASE_ACTION_TRACKER.md) — current sequential release gates; Actions 26–29 track wallet-control evidence and TON Connect proof preparation.
 - [TON Connect Five-Wallet Proof](TON_CONNECT_FIVE_WALLET_PROOF.md) — non-spending Mainnet proof specification for all five Founder-controlled allocation wallets.
 - [Gram Wallet / WalletTg Proof Compatibility](GRAM_WALLET_TON_PROOF_COMPATIBILITY.md) — official TON WalletTg proof path, key-rotation handling, and Founder-first test requirements.
 

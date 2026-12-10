@@ -1,3 +1,13 @@
+# CONTROLLING OWNER DECISION — 2026-12-10
+
+**Final custody target:** the full fixed supply of 2,100,000,000 VCOIN (6 decimals) is to end in the current Founder Mainnet wallet. The five existing address records and five exact stage/allocation amounts are immutable references and must not be edited without a separate explicit instruction. They are not authorization to distribute the final supply among five wallets. No downstream allocation transfer is authorized.
+
+**Legacy-chain reconciliation blocker:** Action #89–#92 recorded a read-only Mainnet snapshot at masterchain seqno `107530882` on 2026-11-24: the old active Master reported the full 2.1B supply, with 420M at the legacy admin/Founder wallet and 1.68B across four allocation wallets; the current Founder wallet was reported empty/uninitialized. The old Master owner was the legacy admin and no supported admin-change path was found. This is historical evidence only and requires fresh read-only RPC confirmation. The current Founder-custody target is not yet achieved on that legacy Master. Any consolidation requires a separately approved migration plan and separate signatures from every source-wallet owner. No migration, signing, transfer, deployment, mint or broadcast is authorized here.
+
+**Release controls:** Mainnet-only; local TON Sandbox only; no Testnet. The exact 0.35 TON Master reserve assertion must pass after each of the five receipt stages on the exact candidate HEAD. Independent third-party audit, clean-room derivation, exact payload/fee review and separate Founder approvals remain open gates.
+
+---
+
 # ACTION #89 — First confirmed TON Mainnet state findings (2026-11-24)
 
 **Status:** Read-only Mainnet RPC returned valid account and Jetton data. Exact-head CI is running against this change set. No transaction was created, signed, or broadcast.
@@ -37,7 +47,7 @@ Mainnet network access and a funded Founder GAS wallet are confirmed by read-onl
 - Decimals: 6.
 - Hard cap: 2,100,000,000,000,000 base units.
 - Founder Mainnet wallet: UQBh9jVKAypc4TrbFx2jsVB2EI1ONChg22zDputisQjENQOT.
-- Founder is the only initial receipt recipient and sole signer for the five receipts and four later allocation transfers.
+- Founder is the sole intended recipient of the full 2,100,000,000 VCOIN supply through the five exact receipt stages. No downstream distribution among the four non-Founder allocation records is authorized under the controlling 2026-12-10 owner decision.
 
 ## 2. Five exact Founder-first receipt stages
 | Stage | VCOIN | Base units |
@@ -51,32 +61,32 @@ Mainnet network access and a funded Founder GAS wallet are confirmed by read-onl
 
 Every stage is a separate Founder-signed request to the same Founder Jetton wallet. It must match the exact next sequence number and amount, and must wait for independent confirmation of the preceding wallet credit and Master acknowledgement. A natural bounce permits retry of that same stage only. After Stage 5 acknowledgement, the Master permanently sets `mintable=false`.
 
-## 3. Final allocation after full receipt
-The Founder retains 420,000,000 VCOIN and personally signs four ordinary TEP-74 transfers:
-- Mining Reserve: 1,050,000,000 VCOIN.
-- Treasury: 210,000,000 VCOIN.
-- Liquidity / Market: 210,000,000 VCOIN.
-- Ecosystem / Marketing: 210,000,000 VCOIN.
+## 3. Founder full-custody outcome — controlling owner instruction (2026-12-10)
+After all five receipt stages are finalized, the entire fixed supply of **2,100,000,000 VCOIN** must remain in the Founder Jetton Wallet. No four downstream allocation transfers, and no final distribution among five wallets, are authorized.
 
-These transfers move already-issued tokens and do not create additional supply.
+The five fixed address records and five historical allocation amounts in `allocation-manifest.template.json` are preserved exactly as reference data. They are not executable transfer instructions or final recipients under this decision.
 
-**Important enforcement boundary:** the current Founder Jetton Wallet contract authorizes ordinary `TokenTransfer` messages from the wallet owner and checks balance and TON fee sufficiency; it does **not** enforce an on-chain Stage-5 transfer lock. Therefore, “no allocation before all five receipts” is a mandatory Founder operating procedure, not a contract-level invariant in this release. Before each allocation transfer, independently read the deployed Master and confirm `stage_5_confirmed=true`, `next_receipt_stage=6`, `receipt_pending=false`, `mintable=false`, and `total_supply=2100000000000000`; also confirm the Founder Jetton Wallet balance and destination owner address. If any check differs, do not transfer. Any future on-chain transfer-lock change would be a new contract release requiring a new build, tests, address derivation and review.
+**Existing-chain blocker:** the historical read-only Mainnet evidence recorded at masterchain seqno `107530882` (2026-11-24; Actions #89–92) describes an older active Master whose full 2.1B supply was already split among the legacy admin/Founder wallet and four allocation wallets. The current Founder Jetton Wallet was reported uninitialized/zero at that snapshot; the active Master owner was the legacy admin, and the old Master has no supported `change_admin` path. These observations are historical and require fresh read-only RPC confirmation; they are not current-state claims.
+
+Consequently, the Founder full-custody target is **not realized on the historically observed legacy Master**. Consolidating already-issued VCOIN would require a separately approved migration plan, proof of control of every source wallet, exact per-message fee/payload review, and a separate fresh signature from each source-wallet owner. This runbook does not authorize such transfers. Do not deploy a second Master to bypass the existing 2.1B supply, and do not sign, broadcast, mint, or transfer.
+
+**Important enforcement boundary:** ordinary TEP-74 transfers remain owner-authorized by the Jetton Wallet contract; the contract does not impose a Stage-5 transfer lock. The project-level Founder-custody rule is therefore an operational release policy and must be enforced by the release checklist, manifest, UI and signer workflow. No non-Founder allocation transfer may be prepared or executed under the current owner decision.
 
 ## 4. Required verification before any Mainnet operation
 1. Confirm the exact source commit, dependency lockfile, pinned Tact compiler version, and clean-room rebuild.
-2. Pass the strict dependency audit and all local TON Sandbox tests, including acknowledgement retry, natural bounce/retry, transfer bounce, burn success/rejection, and reserve controls.
+2. Pass the strict dependency audit and all local TON Sandbox tests, including acknowledgement retry, natural bounce/retry, transfer bounce, burn success/rejection, and an explicit assertion that Master TON balance is at least 0.35 TON after **each of the five exact Founder receipt stages**. A generic funding/withdrawal or reserve-floor test does not satisfy this assertion.
 3. Reproduce the metadata content-cell hash, code-cell hashes, Master StateInit hash, and all five deterministic Jetton Wallet derivations from the exact release source.
-4. Prove Founder wallet control through a safe wallet challenge/signature and have the Founder explicitly confirm all four destination owner addresses. Never request or store a seed phrase, private key, PIN, or recovery phrase.
+4. Prove control of the current Founder wallet through a safe wallet challenge/signature. If a future migration from the historical allocation wallets is separately approved, prove control of each source wallet and obtain its own fresh signature; the fixed address records themselves must remain unchanged. Never request or store a seed phrase, private key, PIN, or recovery code.
 5. Review current Mainnet configuration, exact deployment-message fees, attached values, Master reserve sufficiency, bounce/recovery behavior, and nonrecoverable TON. A rough TON budget is not an exact fee estimate.
 6. Review trusted finalized-event indexing and PostgreSQL reconciliation; never infer finality from a wallet UI alone.
-7. Complete the documented internal source/security review and resolve all findings. A separate third-party audit is not a current project release condition; internal review and engineering controls must not be described as an external audit.
-8. Produce and independently inspect the exact unsigned deployment payload, including network, owner, immutable metadata, code/data hashes, StateInit hash, destination, attached TON and expected Master address.
+7. Complete the documented internal source/security review and resolve all findings. In addition, the Founder has explicitly requested an independent third-party security audit as a pre-Mainnet control; its completion and finding remediation must be evidenced separately. Do not describe internal review or CI as an external audit.
+8. Only after the existing Master identity and legacy-supply disposition are reconciled, produce and independently inspect any exact unsigned payload. It must include network, owner, immutable metadata, code/data hashes, StateInit hash, destination, attached TON and expected Master address. Do not prepare a second-Master deployment as a workaround.
 9. Present each exact transaction payload and expected state changes to the Founder for separate explicit approval.
 
 ## 5. Signing and deployment boundary
 - `deployment_authorized=false` and `mainnet_authorized=false` remain in the deployment template until the exact operation is approved.
 - The Mainnet transaction planner is deliberately disabled; CI must never sign or broadcast.
-- Deployment, Master reserve funding, each of the five receipt stages, and each of the four later allocation transfers are separate operations.
+- Deployment, any reserve funding, each of the five receipt stages, and any separately approved legacy-to-Founder migration transfer are distinct operations. No downstream allocation transfers are authorized.
 - Do not deploy or sign until all release gates pass and the Founder approves the exact operation in the wallet.
 - Never request or store a seed phrase, private key, PIN, or recovery phrase.
 
@@ -92,8 +102,8 @@ TON Testnet is not an authorized deployment, rehearsal, receipt, or transaction 
 - Derived Master and Jetton Wallet addresses remain offline candidates only. They are not evidence of a deployed or verified Mainnet Master or wallet.
 - Mainnet Master deployment: **not performed or independently verified**.
 - Mainnet token issuance / five Founder receipts: **not performed**.
-- Four Mainnet allocation transfers: **not performed**.
-- Founder wallet-control proof and explicit confirmation of four destination owner addresses: **pending**.
+- Four downstream allocation transfers from the prior operating procedure: **not authorized under the 2026-12-10 Founder full-custody decision**; none performed under this policy.
+- Current Founder wallet-control proof and control of legacy source wallets for any separately approved migration: **pending / unverified**.
 - Exact current Mainnet fee/message emulation and reviewed unsigned deployment payload: **pending**.
 - A prior Tonkeeper report (2026-11-22) identified `EQBn4hW8bKhFTSz9riY5q3Pr3SfJmv2VYKZQl_NWMbK--5fP` as a Jetton Master and showed an Active / 2.1B V COIN display; no transaction hash or independent on-chain confirmation was preserved. The current offline derivation produced a different candidate, `EQC_gSnjZTc2Kufgl5ltFF-b2zr5_j4diozxC-IvEp9zzVaL`. The template still has `master_address=null`. These facts conflict and must be reconciled against Mainnet code, storage, getters, metadata and transaction history before any deployment or issuance. Do not deploy a second Master or use either address for token transfers until verified.
 - Action #87 adds a read-only Mainnet reconciliation script and CI step. It queries TON Center for the Founder wallet's current account state/balance and for both the previously reported Master and exact-build derived Master: account status, code/data hashes, and Jetton master data (supply, mintability, admin and metadata). The JSON report is saved as `build/mainnet-state-reconciliation.json`. It does not request transaction history, sign, create, or broadcast any transaction. If TON Center is unavailable or rate-limited, the report records the failure rather than claiming verification.

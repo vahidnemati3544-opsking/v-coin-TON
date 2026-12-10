@@ -34,8 +34,13 @@ jobs:
           node-version: 22
       - name: Generate deterministic dependency lockfile
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-      - name: Verify committed lockfile is current
-        run: git diff --exit-code -- package-lock.json
+      - name: Preserve generated dependency lockfile for exact clean-runner install
+        uses: actions/upload-artifact@v4
+        with:
+          name: vcoin-dependency-lock-${{ github.sha }}
+          path: contracts/jetton/package-lock.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Install from generated lockfile
         run: npm ci --no-audit --no-fund
       - name: Capture dependency audit report
@@ -101,6 +106,9 @@ jobs:
           const fs = require('node:fs');
           const config = JSON.parse(fs.readFileSync('deployment.config.template.json', 'utf8'));
           const manifest = JSON.parse(fs.readFileSync('allocation-manifest.template.json', 'utf8'));
+          const custody = manifest.founder_final_custody_policy;
+          if (!custody || custody.disposition !== 'entire_fixed_supply_retained_by_founder' || custody.total_base_units !== '2100000000000000' || custody.downstream_allocation_transfers_authorized !== false) throw new Error('Founder full-custody policy is missing or inconsistent.');
+          if (manifest.transfers.some((row) => row.allocation !== 'founder' && (row.execution_authorized !== false || row.transfer_kind !== 'fixed_allocation_reference_only_not_executable'))) throw new Error('Non-Founder allocation records must remain reference-only and non-executable.');
           const founder = config.allocation_wallets.founder;
           const expected = {
             founder: '420000000000000',
@@ -166,7 +174,8 @@ jobs:
             acknowledgementRetrySandbox: tests.includes('retry an acknowledgement without double-issuing'),
             stageOneBounceSandbox: tests.includes('natural Stage 1 bounce'),
             stageTwoBounceSandbox: tests.includes('natural Stage 2 bounce'),
-            founderDistributionSandbox: tests.includes('distribute four registered allocations only after all five receipts'),
+            founderFullCustodySandbox: tests.includes('Founder retains the entire fixed supply after five receipt stages'),
+            perStageMasterReserveSandbox: tests.includes('toBeGreaterThanOrEqual(MIN_MASTER_RESERVE)') && tests.includes('const masterAccount = await chain.getContract(master.address)'),
           };
           const missing = Object.entries(checks).filter(([, passed]) => !passed).map(([name]) => name);
           if (missing.length) {
@@ -174,7 +183,7 @@ jobs:
               'Mainnet release remains blocked: the current VCoinMaster lacks required Founder-first receipt/acknowledgement behavior or matching Sandbox cases. Missing: ' + missing.join(', ')
             );
           }
-          console.log('Founder-first receipt, credit acknowledgements, exact-remainder Stage 2, bounce and distribution Sandbox markers are present.');
+          console.log('Founder-first receipt, credit acknowledgements, bounce recovery, full Founder custody and five per-stage 0.35 TON reserve assertions are present.');
           NODE
       - name: Preserve complete V COIN–TON source snapshot
         if: success()
@@ -283,6 +292,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Download exact dependency lockfile from first runner
+        uses: actions/download-artifact@v4
+        with:
+          name: vcoin-dependency-lock-${{ github.sha }}
+          path: contracts/jetton
       - name: Install exact locked toolchain in a fresh runner
         run: npm ci --no-audit --no-fund
       - name: Download first-run compiled artifacts

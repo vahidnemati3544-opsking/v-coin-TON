@@ -13,6 +13,7 @@ const STAGES = [
   210_000_000_000_000n,
 ] as const;
 const MAX_SUPPLY = 2_100_000_000_000_000n;
+const MIN_MASTER_RESERVE = toNano('0.35');
 
 async function deployMaster(blockchain: Blockchain, owner: SandboxContract<TreasuryContract>, fund = true) {
   const master = blockchain.openContract(await VCoinMaster.fromInit(owner.address, Cell.EMPTY));
@@ -77,6 +78,10 @@ describe('VCOIN five-stage Founder-first issuance', () => {
       expect(status.receipt_pending).toBe(false);
       const confirmations = [status.stage_1_confirmed, status.stage_2_confirmed, status.stage_3_confirmed, status.stage_4_confirmed, status.stage_5_confirmed];
       expect(confirmations[i]).toBe(true);
+      // Exact release gate: after each of the five Founder receipt stages,
+      // the Master account must still hold at least 0.35 TON.
+      const masterAccount = await chain.getContract(master.address);
+      expect(masterAccount.balance).toBeGreaterThanOrEqual(MIN_MASTER_RESERVE);
     }
     expect(total).toBe(MAX_SUPPLY);
     const data = await master.getGetJettonData();
@@ -128,35 +133,19 @@ describe('VCOIN five-stage Founder-first issuance', () => {
     expect((await wallet.getGetWalletData()).balance).toBe(STAGES[0]);
   });
 
-  test('Founder can distribute four registered allocations only after all five receipts', async () => {
+  test('Founder retains the entire fixed supply after five receipt stages; no downstream allocation is executed', async () => {
     const chain = await Blockchain.create();
     const owner = await chain.treasury('owner');
-    const mining = await chain.treasury('mining');
-    const treasury = await chain.treasury('treasury');
-    const liquidity = await chain.treasury('liquidity');
-    const ecosystem = await chain.treasury('ecosystem');
     const master = await deployMaster(chain, owner);
-    for (let stage = 1; stage <= 5; stage++) await issueStage(master, owner, stage);
-    const wallet = await founderWallet(chain, master, owner);
-    const shares = [
-      [mining.address, 1_050_000_000_000_000n],
-      [treasury.address, 210_000_000_000_000n],
-      [liquidity.address, 210_000_000_000_000n],
-      [ecosystem.address, 210_000_000_000_000n],
-    ] as const;
-    for (const [destination, amount] of shares) {
-      const result = await wallet.send(owner.getSender(), { value: toNano('0.15') }, {
-        $$type: 'TokenTransfer', query_id: BigInt(shares.findIndex(x => x[0] === destination) + 1),
-        amount, destination, response_destination: owner.address, custom_payload: null,
-        forward_ton_amount: 0n, forward_payload: Cell.EMPTY.beginParse(),
-      });
-      expect(result.transactions).toHaveTransaction({ from: owner.address, to: wallet.address, success: true });
-      const destinationAddress = await master.getGetWalletAddress(destination);
-      const destinationWallet = chain.openContract(VCoinJettonWallet.fromAddress(destinationAddress));
-      expect((await destinationWallet.getGetWalletData()).balance).toBe(amount);
+    for (let stage = 1; stage <= 5; stage++) {
+      await issueStage(master, owner, stage);
+      const masterAccount = await chain.getContract(master.address);
+      expect(masterAccount.balance).toBeGreaterThanOrEqual(MIN_MASTER_RESERVE);
     }
-    expect((await wallet.getGetWalletData()).balance).toBe(420_000_000_000_000n);
+    const wallet = await founderWallet(chain, master, owner);
     expect((await master.getGetJettonData()).total_supply).toBe(MAX_SUPPLY);
+    expect((await master.getGetJettonData()).mintable).toBe(false);
+    expect((await wallet.getGetWalletData()).balance).toBe(MAX_SUPPLY);
   });
 
   test('a natural Stage 1 bounce rolls back only Stage 1 and permits retry', async () => {

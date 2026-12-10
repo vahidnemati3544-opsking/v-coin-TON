@@ -1,3 +1,56 @@
+
+## Exact-head CI evidence and new address blocker — 2026-12-10
+- Current branch HEAD: `e29a4759603d0c42003b971b9aa2c4e52d80b5a8`.
+- Exact-head push run #666: https://github.com/vahidnemati3544-opsking/v-coin-TON/actions/runs/48487811776 — Build/Test succeeded; 3 suites / 20 tests passed. The Sandbox log records the five per-stage Master reserve checks.
+- Exact-head clean-room job in the same push run: Master code BOC, Jetton Wallet code BOC, metadata BOC and address-derivation JSON matched byte-for-byte on a fresh runner. Clean-room artifact: https://github.com/vahidnemati3544-opsking/v-coin-TON/actions/runs/48487811776/artifacts/16372763961.
+- Exact-head release artifact: https://github.com/vahidnemati3544-opsking/v-coin-TON/actions/runs/48487811776/artifacts/16373099631; ZIP SHA-256 `2c4289b76f2e287f07a7e41f7db26695eedc11bf1e568f152a6f1a04594b7f49`.
+- Exact-head clean-room ZIP SHA-256: `d9fcf5896e95e309d1df30153e081825378def89bea9cca9a501e2ebb5e4f25f`.
+- Exact-head Master StateInit hash: `bf8129e36537362ae7e097996d145f9bdb3af9fe3e1d8a8cf10be22f129f73cd`; metadata cell hash: `abadcbc42c4e6309bea1d595dbfd1b834a07bfb171b2b1e2cb6d4b7e244330ca`. The derivation JSON contains all five wallet StateInit/code/data hashes.
+- **Critical unresolved Founder identity mismatch:** the candidate Founder owner recorded by this branch is `UQBh9jVKAypc4TrbFx2jsVB2EI1ONChg22zDputisQjENQOT` (raw hash `61f6354a032a5ce13adb171da3b15076108d4e342860db6cc3a6eb62b108c435`), whereas the previously confirmed canonical Founder Mainnet wallet is `UQBtYHIoTKRNVRwJI8utuEq1iqmMa-loO6HHoKIkJsbTdvwY` (raw hash `6d6072284ca44d551c0923cbadb84ab58aa98c6be9683ba1c7a0a22426c6d376`). These are different wallet accounts. The manifest, deployment config and derived Master owner must not be treated as canonical Founder until this identity mismatch is resolved by the owner. No address was changed in this update.
+- The exact-head CI success does not resolve this address mismatch, prove current Mainnet balances, or authorize deployment. The PR #27 workflow run also completed successfully, but its PR merge-context job logs use synthetic merge SHA `dcfc5825906d40c6e2a93a8a16e777801cef19df`; the exact-head evidence is push run #666 above.
+- GitHub Pages availability was not verifiable through the available repository API in this check; status remains **unknown**, not assumed live or disabled.
+
+---
+# CONTROLLING OWNER UPDATE — 2026-12-10 (Founder full-custody + 0.35 TON reserve gate)
+
+**Disposition: HOLD / NO-GO. This update supersedes older instructions in this file that describe four post-receipt allocations as the intended final distribution.**
+
+## Binding economic instruction
+- Fixed supply remains exactly **2,100,000,000 VCOIN**, with **6 decimals** (`2100000000000000` base units).
+- The entire supply is intended to remain in the current Founder Mainnet Jetton Wallet after the five exact receipt stages.
+- Preserve the five fixed address records and the five exact stage/allocation amounts already recorded in the project. Do not edit, replace, reorder, or reinterpret those records without a separate explicit owner instruction.
+- The four non-Founder address/amount entries are reference records only under this decision. No downstream allocation transfers to them are authorized. Do not treat the reference register as a transfer instruction.
+- This project remains TON Mainnet-only. Local TON Sandbox is permitted; TON Testnet is not.
+
+## Exact Sandbox reserve acceptance criterion
+For each of the five exact Founder receipt stages, after all internal messages and acknowledgements in that Sandbox transaction have settled, read the Master account balance and assert:
+
+`masterBalanceAfterStage[i] >= 350000000` nanotons, for every `i = 1..5`.
+
+A generic reserve funding/withdrawal test, a pre-message check, a static constant, or a single final-balance assertion does **not** satisfy this gate. The Founder-custody branch adds this per-stage assertion. It **passed in local TON Sandbox on exact branch HEAD `e29a4759603d0c42003b971b9aa2c4e52d80b5a8`**, GitHub Actions push run #666: `3/3` suites and `20/20` tests passed. The log confirms the five-stage receipt test and `perStageMasterReserveSandbox` gate were executed. This proves the contract behavior in Sandbox only; it is not proof of Mainnet balance or live-chain reserve.
+
+## Historical Mainnet evidence — not a current RPC confirmation
+Action #89–#92 recorded a read-only snapshot at masterchain seqno `107530882` on **2026-11-24**. That historical report stated:
+- The old active Master held total supply `2100000000000000` base units and reported `mintable=false`.
+- The old Master admin/owner was the legacy address `EQAdW09EvIesUXt9jzLq1T32O0351TaczwWJQLGGmw4aWuE3`, not the current Founder GAS wallet.
+- The current Founder Jetton Wallet derived from that Master was uninitialized with zero balance.
+- The legacy admin Jetton Wallet held 420,000,000 VCOIN; the four other registered allocation wallets held 1,050,000,000, 210,000,000, 210,000,000 and 210,000,000 VCOIN respectively. These balances accounted for the full 2.1B supply.
+- The old Master did not expose a supported `change_admin` path. Control of the legacy admin and each source wallet was not proven.
+
+These facts are historical only. No fresh Mainnet RPC or block-finality recheck is claimed by this update. The Founder full-custody target is therefore **not proven and not realized by the historically observed old Master**. Consolidation, if ever separately approved, requires a migration plan, source-wallet control proof, exact payload/fee review and a separate fresh signature from every source-wallet owner. No transfer, signature, deployment or mint is authorized here. Do not deploy a second Master to bypass the existing full-supply Master.
+
+## Remaining independent release gates
+1. **PASSED for exact branch HEAD `e29a4759603d0c42003b971b9aa2c4e52d80b5a8`:** push run #666 Build/Test, 3/3 suites, 20/20 tests; per-stage 0.35 TON assertions included.
+2. **PASSED for exact branch HEAD `e29a4759603d0c42003b971b9aa2c4e52d80b5a8`:** fresh-runner clean-room rebuild compared Master code BOC, Jetton Wallet code BOC, metadata content BOC and full derivation JSON byte-for-byte. This is internal CI reproducibility, not an independent third-party audit.
+3. Independent third-party security audit requested by the Founder; internal review and CI are not substitutes.
+4. Exact payload, attached-value, forwarding-fee, storage/gas reserve and bounce/refund analysis. Keep all payloads unsigned.
+5. Current read-only Mainnet RPC reconciliation with explicit block/seqno, account code/data hashes, Master supply/mintability/admin, all five wallet addresses and balances. Historical snapshots must not be represented as current.
+6. Founder wallet control confirmation through a safe wallet challenge; if migration is separately approved, separate source-wallet owner proofs and signatures.
+7. Separate Founder review/approval of any eventual operation. Never request or store seed phrases, private keys, PINs or recovery codes.
+
+**Safety:** no Testnet; no signing, broadcasting, deployment, mint, transfer, merge, paid service, or cost-bearing action. The Mainnet transaction planner remains disabled. Current status remains `deployment_authorized=false` and `mainnet_authorized=false`.
+
+---
 # ACTION #92 — Decode active Master allocation config and verify exact destinations (2026-11-24)
 
 **Status:** Read-only Mainnet getters decoded successfully; exact-head build-and-test and fresh-runner hash reproduction passed. No transaction was created, signed, or broadcast.

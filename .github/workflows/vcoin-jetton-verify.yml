@@ -106,6 +106,9 @@ jobs:
           const fs = require('node:fs');
           const config = JSON.parse(fs.readFileSync('deployment.config.template.json', 'utf8'));
           const manifest = JSON.parse(fs.readFileSync('allocation-manifest.template.json', 'utf8'));
+          const custody = manifest.founder_final_custody_policy;
+          if (!custody || custody.disposition !== 'entire_fixed_supply_retained_by_founder' || custody.total_base_units !== '2100000000000000' || custody.downstream_allocation_transfers_authorized !== false) throw new Error('Founder full-custody policy is missing or inconsistent.');
+          if (manifest.transfers.some((row) => row.allocation !== 'founder' && (row.execution_authorized !== false || row.transfer_kind !== 'fixed_allocation_reference_only_not_executable'))) throw new Error('Non-Founder allocation records must remain reference-only and non-executable.');
           const founder = config.allocation_wallets.founder;
           const expected = {
             founder: '420000000000000',
@@ -171,7 +174,8 @@ jobs:
             acknowledgementRetrySandbox: tests.includes('retry an acknowledgement without double-issuing'),
             stageOneBounceSandbox: tests.includes('natural Stage 1 bounce'),
             stageTwoBounceSandbox: tests.includes('natural Stage 2 bounce'),
-            founderDistributionSandbox: tests.includes('distribute four registered allocations only after all five receipts'),
+            founderFullCustodySandbox: tests.includes('Founder retains the entire fixed supply after five receipt stages'),
+            perStageMasterReserveSandbox: tests.includes('toBeGreaterThanOrEqual(MIN_MASTER_RESERVE)') && tests.includes('const masterAccount = await chain.getContract(master.address)'),
           };
           const missing = Object.entries(checks).filter(([, passed]) => !passed).map(([name]) => name);
           if (missing.length) {
@@ -179,7 +183,7 @@ jobs:
               'Mainnet release remains blocked: the current VCoinMaster lacks required Founder-first receipt/acknowledgement behavior or matching Sandbox cases. Missing: ' + missing.join(', ')
             );
           }
-          console.log('Founder-first receipt, credit acknowledgements, exact-remainder Stage 2, bounce and distribution Sandbox markers are present.');
+          console.log('Founder-first receipt, credit acknowledgements, bounce recovery, full Founder custody and five per-stage 0.35 TON reserve assertions are present.');
           NODE
       - name: Preserve complete V COIN–TON source snapshot
         if: success()

@@ -1,3 +1,43 @@
+# CONTROLLING OWNER UPDATE — 2026-12-10 (Founder full-custody + 0.35 TON reserve gate)
+
+**Disposition: HOLD / NO-GO. This update supersedes older instructions in this file that describe four post-receipt allocations as the intended final distribution.**
+
+## Binding economic instruction
+- Fixed supply remains exactly **2,100,000,000 VCOIN**, with **6 decimals** (`2100000000000000` base units).
+- The entire supply is intended to remain in the current Founder Mainnet Jetton Wallet after the five exact receipt stages.
+- Preserve the five fixed address records and the five exact stage/allocation amounts already recorded in the project. Do not edit, replace, reorder, or reinterpret those records without a separate explicit owner instruction.
+- The four non-Founder address/amount entries are reference records only under this decision. No downstream allocation transfers to them are authorized. Do not treat the reference register as a transfer instruction.
+- This project remains TON Mainnet-only. Local TON Sandbox is permitted; TON Testnet is not.
+
+## Exact Sandbox reserve acceptance criterion
+For each of the five exact Founder receipt stages, after all internal messages and acknowledgements in that Sandbox transaction have settled, read the Master account balance and assert:
+
+`masterBalanceAfterStage[i] >= 350000000` nanotons, for every `i = 1..5`.
+
+A generic reserve funding/withdrawal test, a pre-message check, a static constant, or a single final-balance assertion does **not** satisfy this gate. The newly prepared Founder-custody branch adds this per-stage assertion; its exact-head CI result is still pending. Do not mark this criterion passed until the updated branch's Build/Test workflow succeeds on the exact current HEAD and the test logs/artifact confirm all five assertions ran.
+
+## Historical Mainnet evidence — not a current RPC confirmation
+Action #89–#92 recorded a read-only snapshot at masterchain seqno `107530882` on **2026-11-24**. That historical report stated:
+- The old active Master held total supply `2100000000000000` base units and reported `mintable=false`.
+- The old Master admin/owner was the legacy address `EQAdW09EvIesUXt9jzLq1T32O0351TaczwWJQLGGmw4aWuE3`, not the current Founder GAS wallet.
+- The current Founder Jetton Wallet derived from that Master was uninitialized with zero balance.
+- The legacy admin Jetton Wallet held 420,000,000 VCOIN; the four other registered allocation wallets held 1,050,000,000, 210,000,000, 210,000,000 and 210,000,000 VCOIN respectively. These balances accounted for the full 2.1B supply.
+- The old Master did not expose a supported `change_admin` path. Control of the legacy admin and each source wallet was not proven.
+
+These facts are historical only. No fresh Mainnet RPC or block-finality recheck is claimed by this update. The Founder full-custody target is therefore **not proven and not realized by the historically observed old Master**. Consolidation, if ever separately approved, requires a migration plan, source-wallet control proof, exact payload/fee review and a separate fresh signature from every source-wallet owner. No transfer, signature, deployment or mint is authorized here. Do not deploy a second Master to bypass the existing full-supply Master.
+
+## Remaining independent release gates
+1. Exact-head Build/Test on this updated branch, including the five per-stage 0.35 TON assertions.
+2. Fresh-runner clean-room reproduction of Master code/StateInit, metadata cell and all five Jetton Wallet derivations for this exact updated HEAD.
+3. Independent third-party security audit requested by the Founder; internal review and CI are not substitutes.
+4. Exact payload, attached-value, forwarding-fee, storage/gas reserve and bounce/refund analysis. Keep all payloads unsigned.
+5. Current read-only Mainnet RPC reconciliation with explicit block/seqno, account code/data hashes, Master supply/mintability/admin, all five wallet addresses and balances. Historical snapshots must not be represented as current.
+6. Founder wallet control confirmation through a safe wallet challenge; if migration is separately approved, separate source-wallet owner proofs and signatures.
+7. Separate Founder review/approval of any eventual operation. Never request or store seed phrases, private keys, PINs or recovery codes.
+
+**Safety:** no Testnet; no signing, broadcasting, deployment, mint, transfer, merge, paid service, or cost-bearing action. The Mainnet transaction planner remains disabled. Current status remains `deployment_authorized=false` and `mainnet_authorized=false`.
+
+---
 # ACTION #92 — Decode active Master allocation config and verify exact destinations (2026-11-24)
 
 **Status:** Read-only Mainnet getters decoded successfully; exact-head build-and-test and fresh-runner hash reproduction passed. No transaction was created, signed, or broadcast.

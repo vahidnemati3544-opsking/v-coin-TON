@@ -14,7 +14,8 @@
       "destination": "UQBh9jVKAypc4TrbFx2jsVB2EI1ONChg22zDputisQjENQOT",
       "requires_founder_signature": true,
       "transfer_kind": "retained_from_five_stage_founder_receipt",
-      "destination_verification": "Owner-designated Mainnet address recorded; wallet control and revised-contract Jetton wallet derivation pending. This row is the retained Founder balance, not a separate transfer."
+      "destination_verification": "Owner-designated Mainnet address recorded; wallet control and revised-contract Jetton wallet derivation pending. This row is the retained Founder balance, not a separate transfer.",
+      "execution_authorized": false
     },
     {
       "allocation": "mining_reserve",
@@ -22,8 +23,9 @@
       "base_units": "1050000000000000",
       "destination": "UQDMEIvklqeBW0Pn74sBHzOpoFGsSWDHE5NxZwfN-1KVsBD0",
       "requires_founder_signature": true,
-      "transfer_kind": "founder_signed_jetton_transfer_after_full_receipt",
-      "destination_verification": "Owner-designated Mainnet address recorded; wallet control and revised-contract Jetton wallet derivation pending."
+      "transfer_kind": "fixed_allocation_reference_only_not_executable",
+      "destination_verification": "Original fixed Mainnet owner address retained unchanged as a project reference. It is not a final supply recipient under the 2026-12-10 Founder full-custody decision; no transfer is authorized.",
+      "execution_authorized": false
     },
     {
       "allocation": "treasury",
@@ -31,8 +33,9 @@
       "base_units": "210000000000000",
       "destination": "UQBEW5bLGbq0yVDOimgl6fpZbQkdla9Wk5b0tXyx69bmBktQ",
       "requires_founder_signature": true,
-      "transfer_kind": "founder_signed_jetton_transfer_after_full_receipt",
-      "destination_verification": "Owner-designated Mainnet address recorded; wallet control and revised-contract Jetton wallet derivation pending."
+      "transfer_kind": "fixed_allocation_reference_only_not_executable",
+      "destination_verification": "Original fixed Mainnet owner address retained unchanged as a project reference. It is not a final supply recipient under the 2026-12-10 Founder full-custody decision; no transfer is authorized.",
+      "execution_authorized": false
     },
     {
       "allocation": "liquidity_market",
@@ -40,8 +43,9 @@
       "base_units": "210000000000000",
       "destination": "UQA0_thi3mXZ6jFlHHBfnyjVmXayR3hsGx5PC43_fBOTzXWn",
       "requires_founder_signature": true,
-      "transfer_kind": "founder_signed_jetton_transfer_after_full_receipt",
-      "destination_verification": "Owner-designated Mainnet address recorded; wallet control and revised-contract Jetton wallet derivation pending."
+      "transfer_kind": "fixed_allocation_reference_only_not_executable",
+      "destination_verification": "Original fixed Mainnet owner address retained unchanged as a project reference. It is not a final supply recipient under the 2026-12-10 Founder full-custody decision; no transfer is authorized.",
+      "execution_authorized": false
     },
     {
       "allocation": "ecosystem_marketing",
@@ -49,8 +53,9 @@
       "base_units": "210000000000000",
       "destination": "UQBQDb73DWWMGnxEr37TsqZSKNvVOC9MMwkvRmNY91LJqLsE",
       "requires_founder_signature": true,
-      "transfer_kind": "founder_signed_jetton_transfer_after_full_receipt",
-      "destination_verification": "Owner-designated Mainnet address recorded; wallet control and revised-contract Jetton wallet derivation pending."
+      "transfer_kind": "fixed_allocation_reference_only_not_executable",
+      "destination_verification": "Original fixed Mainnet owner address retained unchanged as a project reference. It is not a final supply recipient under the 2026-12-10 Founder full-custody decision; no transfer is authorized.",
+      "execution_authorized": false
     }
   ],
   "safeguards": [
@@ -75,20 +80,20 @@
     "Template only; HOLD / NO-GO. No Mainnet deployment, mint, transfer, or transaction is authorized.",
     "The fixed 2,100,000,000 VCOIN supply is received only by the Founder Mainnet wallet in five separately signed exact stages: 420,000,000; 1,050,000,000; 210,000,000; 210,000,000; 210,000,000 VCOIN.",
     "Each stage is enabled only after the preceding Founder Jetton-wallet credit acknowledgement is confirmed. The contract rejects wrong amounts, skipped stages, duplicate issuance, and any amount above the fixed cap.",
-    "After all five receipts, the Founder retains 420,000,000 VCOIN and personally signs four ordinary TEP-74 transfers: Mining 1,050,000,000; Treasury 210,000,000; Liquidity/Market 210,000,000; Ecosystem/Marketing 210,000,000.",
+    "After all five receipt stages, the entire 2,100,000,000 VCOIN fixed supply is to remain in the Founder wallet. The four non-Founder allocation records remain unchanged reference records only; no downstream allocation transfer is authorized.",
     "The Founder Mainnet wallet UQBh9jVKAypc4TrbFx2jsVB2EI1ONChg22zDputisQjENQOT is also the sole GAS & OPERATIONS wallet; there is no separate GAS address.",
-    "The former Founder address UQAdW09EvIesUXt9jzLq1T32O0351TaczwWJQLGGmw4aWrzy is Testnet-only historical data and must never be used on Mainnet.",
+    "The former Founder/legacy admin address is retained only as a historical Mainnet reference; control is unproven and it must not be treated as the current Founder wallet.",
     "Previous two-stage amounts and previews are superseded. Do not sign, deploy, or use any legacy preview or derived addresses.",
     "All recipient TON addresses are owner-designated records; their control is not proven by this manifest. Jetton Wallet addresses must be derived from the revised exact-build Master and checked before any transfer.",
-    "CI may create unsigned Testnet inspection artifacts only. No Testnet signing or broadcast is implied; emulator traces and fees must be reviewed first.",
+    "CI may create offline/local Sandbox artifacts only. No Testnet signing, broadcast, or rehearsal is authorized.",
     "Never send Mainnet transactions from CI. Mainnet deployment_authorized and mainnet_authorized remain false.",
     "Never commit or request seed phrases, private keys, wallet PINs, or recovery codes."
   ],
   "founder_confirmed_release_intent": {
-    "scope": "founder_first_five_exact_receipt_stages_then_four_founder_signed_distributions",
+    "scope": "five_exact_receipt_stages_to_founder_and_full_2_1B_supply_retained_by_founder_no_downstream_distribution",
     "total_tokens": "2100000000",
     "founder_is_one_of_five": true,
-    "confirmation_status": "owner_instruction_recorded_2026-11-24",
+    "confirmation_status": "updated_owner_instruction_recorded_2026-12-10",
     "mainnet_transaction_authorized": false
   },
   "predicted_jetton_master_address": null,
@@ -105,8 +110,8 @@
   "preview_artifact_sha256": null,
   "gas_wallet_unification_status": "Founder Mainnet wallet is the sole GAS & OPERATIONS wallet; no separate GAS wallet or sixth allocation recipient exists.",
   "clean_room_hash_reproduction": {
-    "status": "pending_after_founder_first_contract_redesign",
-    "note": "Previous BOC/hash results belong to a superseded direct-mint design and are not a current deployment package. Rebuild the redesigned exact source and independently reproduce all TON code-cell, metadata, Master StateInit, and Jetton Wallet StateInit hashes before signing."
+    "status": "prior_pr_24_head_passed_pending_reverification_on_founder_custody_reserve_branch",
+    "note": "Prior PR #24 exact-head clean-room CI reproduced Master StateInit and all five Jetton Wallet derivations. The newly updated Founder-custody/reserve branch must pass exact-head build and clean-room CI again; prior hashes do not automatically attest this branch."
   },
   "preview_status": "HOLD / NO-GO — five-stage Founder-first contract under exact-head verification; no Mainnet transaction payloads",
   "initial_receipt": {
@@ -146,7 +151,18 @@
         "requires_fresh_founder_signature": true
       }
     ],
-    "status": "five_exact_stages_recorded_testnet_preview_only_mainnet_hold",
+    "status": "five_exact_stages_founder_mainnet_design_local_sandbox_only_mainnet_hold",
     "stage_5_requires_fresh_founder_announcement": true
+  },
+  "founder_final_custody_policy": {
+    "decision_date": "2026-12-10",
+    "disposition": "entire_fixed_supply_retained_by_founder",
+    "network": "mainnet",
+    "final_destination": "UQBh9jVKAypc4TrbFx2jsVB2EI1ONChg22zDputisQjENQOT",
+    "total_tokens": "2100000000",
+    "total_base_units": "2100000000000000",
+    "downstream_allocation_transfers_authorized": false,
+    "status": "target_not_realized_on_historically_observed_legacy_master",
+    "note": "The five fixed address records and five stage amounts below are preserved exactly as historical/reference data. They are not instructions to distribute the final supply among five wallets. Historical Mainnet evidence records the old 2.1B supply across legacy allocation wallets; any consolidation to the current Founder requires a separately reviewed migration plan and separate signatures from every source-wallet owner. No migration or transaction is authorized here."
   }
 }

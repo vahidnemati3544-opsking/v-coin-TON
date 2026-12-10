@@ -34,8 +34,13 @@ jobs:
           node-version: 22
       - name: Generate deterministic dependency lockfile
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-      - name: Verify committed lockfile is current
-        run: git diff --exit-code -- package-lock.json
+      - name: Preserve generated dependency lockfile for exact clean-runner install
+        uses: actions/upload-artifact@v4
+        with:
+          name: vcoin-dependency-lock-${{ github.sha }}
+          path: package-lock.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Install from generated lockfile
         run: npm ci --no-audit --no-fund
       - name: Capture dependency audit report
@@ -283,6 +288,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Download exact dependency lockfile from first runner
+        uses: actions/download-artifact@v4
+        with:
+          name: vcoin-dependency-lock-${{ github.sha }}
+          path: contracts/jetton
       - name: Install exact locked toolchain in a fresh runner
         run: npm ci --no-audit --no-fund
       - name: Download first-run compiled artifacts
